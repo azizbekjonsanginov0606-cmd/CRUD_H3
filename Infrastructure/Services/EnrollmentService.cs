@@ -9,17 +9,18 @@ public class EnrollmentService : IEnrollments
 {
     private const string connectionString = "Host=localhost;Port=5433;Database=education_center;Username=hacker;Password=200606";
 
-    public void EnrollStudent(int studentId, int courseId)
+    public void EnrollStudent(int studentId, int courseId,bool ispaid)
     {
         using var conn = new NpgsqlConnection(connectionString);
         conn.Open();
         var cmd = new NpgsqlCommand(
-            "INSERT INTO enrollments (student_id, course_id, enrolled_at, is_paid) VALUES (@s, @c, NOW(), false)", conn);
+            "INSERT INTO enrollments (student_id, course_id, enrolled_at, is_paid) VALUES (@s, @c, NOW(), @b)", conn);
         cmd.Parameters.AddWithValue("s", studentId);
         cmd.Parameters.AddWithValue("c", courseId);
+        cmd.Parameters.AddWithValue("b", ispaid);
         cmd.ExecuteNonQuery();
     }
-   public List<Enrollment> GetAllEnrollments()
+    public List<Enrollment> GetAllEnrollments()
     {
         var enrollments = new List<Enrollment>();
 
@@ -55,8 +56,8 @@ public class EnrollmentService : IEnrollments
         cmd.ExecuteNonQuery();
     }
 
-   // ------------------------------
-   public DataTable GetMostExpensiveCourse()
+    // ------------------------------
+    public DataTable GetMostExpensiveCourse()
     {
         using var conn = new NpgsqlConnection(connectionString);
         conn.Open();
